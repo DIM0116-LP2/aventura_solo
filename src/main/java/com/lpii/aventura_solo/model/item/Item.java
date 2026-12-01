@@ -1,7 +1,9 @@
 package com.lpii.aventura_solo.model.item;
 
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public abstract class Item{
 
     //DATA
@@ -23,7 +25,7 @@ public abstract class Item{
 
     public abstract void interact(Personagem p);
     public void change_qnty(int diff){
-        if (this.quantity - diff < 0){
+        if (this.quantity + diff < 0){
             throw new IllegalArgumentException("You can't have a negative ammount of items.");
         }
 

@@ -1,11 +1,17 @@
 package com.lpii.aventura_solo.model.personagem.inimigo;
 
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public class Esqueleto extends Inimigo{
 
     private boolean revived;
     private final int strength;
+
+    public String getTipo() {
+        return "Esqueleto";
+    }
 
     public Esqueleto(String name){
         this(name, 100, 7);

@@ -1,10 +1,16 @@
 package com.lpii.aventura_solo.model.personagem.player;
 
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public class Mago extends Player{
 
     private int mana;
+
+    public String getClasse() {
+        return "Mago";
+    }
 
     public Mago(String name){
         this(name, 100, 15);

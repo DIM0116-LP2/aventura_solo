@@ -1,10 +1,16 @@
 package com.lpii.aventura_solo.model.personagem.player;
 
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public class Arqueiro extends Player{
 
     private int dexterity;
+
+    public String getClasse() {
+        return "Arqueiro";
+    }
 
     public Arqueiro(String name){
         this(name, 100, 15);

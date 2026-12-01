@@ -27,7 +27,20 @@ public class Inventario {
         return used;
     }
     public List<Item> list(){ return List.copyOf(items); }
+    public List<Item> getItems(){ return List.copyOf(items); }
     public boolean empty(){ return items.isEmpty(); }
     public int size(){ return items.size(); }
+
+    @Override
+    public String toString(){
+        if (items.isEmpty()){
+            return "   Empty.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < items.size(); i++){
+            sb.append(String.format("   [ %d ] %s%n", i + 1, items.get(i)));
+        }
+        return sb.toString();
+    }
 
 }

@@ -1,10 +1,16 @@
 package com.lpii.aventura_solo.model.personagem.inimigo;
 
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public class Goblin extends Inimigo{
 
     private final int strength;
+
+    public String getTipo() {
+        return "Goblin";
+    }
 
     public Goblin(String name){
         super(name, 100);
@@ -30,6 +36,6 @@ public class Goblin extends Inimigo{
 
     @Override
     public String toString(){
-        return String.format("%s | GOBLIN | life: %d\n", get_name(), get_life(), isAlive());
+        return String.format("%s | GOBLIN | life: %d | alive: %b\n", get_name(), get_life(), isAlive());
     }
 }
