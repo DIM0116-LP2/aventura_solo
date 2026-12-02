@@ -170,6 +170,91 @@ class AventuraSoloApiTests {
         mockMvc.perform(post("/players/1/missao/concluir"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status", is(409)));
+
+        // ItemIndisponivelException -> 400
+        mockMvc.perform(post("/players/1/inventario/usar/99"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+    }
+
+    @Test
+    void deveExecutarAventuraNaArvoreBinariaEValidarFiltrosComStreams() throws Exception {
+        // 1. Consultar estrutura da árvore binária AVL e lista de cenários
+        mockMvc.perform(get("/aventura/arvore"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codigo", is(40)))
+                .andExpect(jsonPath("$.altura", is(3)))
+                .andExpect(jsonPath("$.esquerda.codigo", is(20)))
+                .andExpect(jsonPath("$.direita.codigo", is(60)));
+
+        mockMvc.perform(get("/aventura/cenarios"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(7)));
+
+        // 2. Criar player dedicado e percorrer a árvore até uma folha
+        String playerResponse = mockMvc.perform(post("/players")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nome": "Arwen",
+                                  "classe": "ARQUEIRO",
+                                  "vida": 90,
+                                  "atributoPrincipal": 18
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Long playerId = extractId(playerResponse);
+
+        mockMvc.perform(post("/aventura/{playerId}/iniciar", playerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cenarioAtual.codigo", is(40)))
+                .andExpect(jsonPath("$.aventuraConcluida", is(false)));
+
+        mockMvc.perform(get("/aventura/{playerId}/cenario-atual", playerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cenarioAtual.nome", is("Entrada da Floresta Sombria")));
+
+        mockMvc.perform(post("/aventura/{playerId}/escolher/DIREITA", playerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cenarioAtual.codigo", is(60)));
+
+        mockMvc.perform(post("/aventura/{playerId}/escolher/DIREITA", playerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cenarioAtual.codigo", is(70)))
+                .andExpect(jsonPath("$.aventuraConcluida", is(true)));
+
+        // Tentar avançar após cenário final -> CaminhoInvalidoException (400)
+        mockMvc.perform(post("/aventura/{playerId}/escolher/ESQUERDA", playerId))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+
+        // 3. Validar filtros com Streams e lambdas
+        mockMvc.perform(get("/players").param("classe", "ARQUEIRO").param("vivo", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.dados.name == 'Arwen')]", hasSize(greaterThanOrEqualTo(1))));
+
+        mockMvc.perform(get("/players/{id}/inventario", playerId).param("tipo", "CONSUMIVEL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Elixir da Fonte")));
+
+        mockMvc.perform(get("/itens").param("tipo", "ARMAMENTO").param("raridade", "LENDARIO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+
+        mockMvc.perform(get("/inimigos").param("tipo", "GOBLIN").param("vivo", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
+
+        // 4. VidaInsuficienteException (409) ao tentar atacar com player morto
+        mockMvc.perform(post("/players/{id}/dano/999", playerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dados.alive", is(false)));
+
+        mockMvc.perform(post("/players/{id}/atacar/1", playerId))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status", is(409)));
     }
 
     private Long extractId(String json) {
