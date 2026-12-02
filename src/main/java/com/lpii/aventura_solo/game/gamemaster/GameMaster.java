@@ -208,6 +208,9 @@ public class GameMaster{
     }
 
     public void ending_screen(){
+        if (this.main_player == null || !this.main_player.isAlive()){
+            return;
+        }
         System.out.println("    Parabéns Aventureiro!\n"
                          + "    Você foi capaz de concluir o nosso jogo.\n"
                          + "    Espero que você tenha gostado");

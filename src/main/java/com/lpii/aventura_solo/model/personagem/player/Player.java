@@ -8,7 +8,9 @@ import com.lpii.aventura_solo.model.item.Item;
 import com.lpii.aventura_solo.model.personagem.inventario.Inventario;
 
 import java.util.ArrayList;
+import lombok.Getter;
 
+@Getter
 public abstract class Player extends Personagem{
 
     private Inventario inv;
@@ -62,6 +64,9 @@ public abstract class Player extends Personagem{
         System.out.printf("\n\n%s accepted a mission!%nMission:%n%s%n%n", this.get_name(), this.mission);
     }
     public void end_mission(){
+        if (this.mission == null){
+            throw new IllegalStateException("Player não possui missão ativa.");
+        }
         Recompensa prize = this.mission.endMission();
         this.add_money(prize.getGold());
         inv.add_item(prize.getItem());

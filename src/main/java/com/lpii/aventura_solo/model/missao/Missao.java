@@ -1,7 +1,9 @@
 package com.lpii.aventura_solo.model.missao;
 
 import java.util.Objects;
+import lombok.Getter;
 
+@Getter
 public class Missao{
 
     private final String title;

@@ -2,7 +2,9 @@ package com.lpii.aventura_solo.model.item.types;
 
 import com.lpii.aventura_solo.model.item.*;
 import com.lpii.aventura_solo.model.personagem.Personagem;
+import lombok.Getter;
 
+@Getter
 public final class Armamento extends Item{
 
     private int strength;
