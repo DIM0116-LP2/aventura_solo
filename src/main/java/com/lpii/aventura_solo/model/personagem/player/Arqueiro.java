@@ -1,6 +1,6 @@
 package com.lpii.aventura_solo.model.personagem.player;
 
-import com.lpii.aventura_solo.model.personagem.Personagem;
+import com.lpii.aventura_solo.model.personagem.Combatente;
 import lombok.Getter;
 
 @Getter
@@ -21,7 +21,7 @@ public class Arqueiro extends Player{
     }
 
     @Override
-    public void attack(Personagem target){
+    public void attack(Combatente target){
         System.out.printf("%s attacks %s.\n", this.get_name(), target.get_name());
         target.takeDamage(this.dexterity);
     }
