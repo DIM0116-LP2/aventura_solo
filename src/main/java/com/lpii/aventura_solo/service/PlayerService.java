@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.lpii.aventura_solo.controller.exception.ResourceNotFoundException;
+import com.lpii.aventura_solo.controller.exception.VidaInsuficienteException;
 import com.lpii.aventura_solo.dto.CriarPlayerRequest;
 import com.lpii.aventura_solo.dto.RecursoResponse;
 import com.lpii.aventura_solo.model.item.Item;
@@ -88,7 +89,7 @@ public class PlayerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Inimigo não encontrado com id: " + inimigoId));
 
         if (!player.isAlive()) {
-            throw new IllegalStateException("Um player morto não pode atacar.");
+            throw new VidaInsuficienteException("Vida insuficiente: um player morto não pode atacar.");
         }
 
         player.attack(inimigo);
@@ -111,6 +112,9 @@ public class PlayerService {
 
     public RecursoResponse<Player> usarItem(Long playerId, int indice) {
         Player player = buscarEntidade(playerId);
+        if (!player.isAlive()) {
+            throw new VidaInsuficienteException("Vida insuficiente: um player morto não pode usar itens.");
+        }
         player.use_item(indice);
         return new RecursoResponse<>(playerId, player);
     }
