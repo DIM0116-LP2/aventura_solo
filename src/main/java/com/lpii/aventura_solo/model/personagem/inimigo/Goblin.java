@@ -1,6 +1,6 @@
 package com.lpii.aventura_solo.model.personagem.inimigo;
 
-import com.lpii.aventura_solo.model.personagem.Personagem;
+import com.lpii.aventura_solo.model.personagem.Combatente;
 import lombok.Getter;
 
 @Getter
@@ -23,7 +23,7 @@ public class Goblin extends Inimigo{
     }
 
     @Override
-    public void attack(Personagem target){
+    public void attack(Combatente target){
         System.out.printf("%s attack furiously!\n%d damage given.\n", this.get_name(), this.strength);
         target.takeDamage(this.strength);
     }

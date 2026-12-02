@@ -1,6 +1,6 @@
 package com.lpii.aventura_solo.model.personagem.inimigo;
 
-import com.lpii.aventura_solo.model.personagem.Personagem;
+import com.lpii.aventura_solo.model.personagem.Combatente;
 import lombok.Getter;
 
 @Getter
@@ -23,7 +23,7 @@ public class Esqueleto extends Inimigo{
     }
 
     @Override
-    public void attack(Personagem target){
+    public void attack(Combatente target){
         System.out.printf("%s throws a bone at you!\n", this.get_name());
         target.takeDamage(this.strength);
     }

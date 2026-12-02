@@ -21,6 +21,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             ItemCreationException.class,
+            ItemIndisponivelException.class,
+            CaminhoInvalidoException.class,
             IllegalArgumentException.class,
             IndexOutOfBoundsException.class,
             HttpMessageNotReadableException.class
@@ -29,8 +31,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ApiErrorResponse> handleConflict(IllegalStateException ex) {
+    @ExceptionHandler({
+            IllegalStateException.class,
+            VidaInsuficienteException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleConflict(RuntimeException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 

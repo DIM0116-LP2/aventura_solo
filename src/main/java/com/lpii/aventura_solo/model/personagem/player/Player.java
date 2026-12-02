@@ -2,6 +2,7 @@ package com.lpii.aventura_solo.model.personagem.player;
 
 import java.util.Objects;
 
+import com.lpii.aventura_solo.controller.exception.ItemIndisponivelException;
 import com.lpii.aventura_solo.model.personagem.Personagem;
 import com.lpii.aventura_solo.model.missao.*;
 import com.lpii.aventura_solo.model.item.Item;
@@ -40,7 +41,16 @@ public abstract class Player extends Personagem{
         System.out.printf("%s got an item!%nItem: %s%n%n", this.get_name(), item);
     }
     public void use_item(int idx){
+        if (this.inv.empty()) {
+            throw new ItemIndisponivelException("Inventário vazio. Nenhum item disponível para uso.");
+        }
+        if (idx < 0 || idx >= this.inv.size()) {
+            throw new ItemIndisponivelException("Item indisponível no índice informado: " + idx);
+        }
         Item used = this.inv.get(idx);
+        if (used.get_quantity() <= 0) {
+            throw new ItemIndisponivelException("Item sem quantidade disponível: " + used.get_name());
+        }
         used.interact(this);
         if (used.get_quantity() > 0){
             inv.add_item(used);

@@ -2,12 +2,10 @@ package com.lpii.aventura_solo.model.personagem;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
-public abstract class Personagem {
+public abstract class Personagem implements Combatente {
 
     private String name;
     private int life;
@@ -45,7 +43,8 @@ public abstract class Personagem {
         }
     }
 
-    public abstract void attack(Personagem p);
+    @Override
+    public abstract void attack(Combatente p);
     protected abstract void die();
 
     // [ III ] OVERRIDE METHODS
