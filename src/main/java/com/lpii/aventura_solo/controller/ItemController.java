@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import com.lpii.aventura_solo.dto.CriarItemRequest;
 import com.lpii.aventura_solo.dto.RecursoResponse;
 import com.lpii.aventura_solo.model.item.Item;
+import com.lpii.aventura_solo.model.item.Raridade;
+import com.lpii.aventura_solo.model.item.TipoItem;
 import com.lpii.aventura_solo.service.ItemService;
 import lombok.RequiredArgsConstructor;
 
@@ -25,8 +27,12 @@ public class ItemController {
     }
 
     @GetMapping
-    public List<RecursoResponse<Item>> listarTodos() {
-        return itemService.listarTodos();
+    public List<RecursoResponse<Item>> listarTodos(
+            @RequestParam(required = false) TipoItem tipo,
+            @RequestParam(required = false) Raridade raridade,
+            @RequestParam(required = false) String nome
+    ) {
+        return itemService.listarTodos(tipo, raridade, nome);
     }
 
     @GetMapping("/{id}")
