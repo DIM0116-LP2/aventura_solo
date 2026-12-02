@@ -9,6 +9,11 @@ import com.lpii.aventura_solo.controller.exception.VidaInsuficienteException;
 import com.lpii.aventura_solo.dto.CriarPlayerRequest;
 import com.lpii.aventura_solo.dto.RecursoResponse;
 import com.lpii.aventura_solo.model.item.Item;
+import com.lpii.aventura_solo.model.item.Raridade;
+import com.lpii.aventura_solo.model.item.TipoItem;
+import com.lpii.aventura_solo.model.item.types.Armadura;
+import com.lpii.aventura_solo.model.item.types.Armamento;
+import com.lpii.aventura_solo.model.item.types.Consumivel;
 import com.lpii.aventura_solo.model.missao.Missao;
 import com.lpii.aventura_solo.model.personagem.inimigo.Inimigo;
 import com.lpii.aventura_solo.model.personagem.player.Arqueiro;
@@ -55,8 +60,12 @@ public class PlayerService {
         return new RecursoResponse<>(id, player);
     }
 
-    public List<RecursoResponse<Player>> listarTodos() {
+    public List<RecursoResponse<Player>> listarTodos(String classe, Boolean vivo, Integer vidaMinima) {
         return playerRepository.findAll().entrySet().stream()
+                .filter(entry -> classe == null || classe.isBlank()
+                        || entry.getValue().getClass().getSimpleName().equalsIgnoreCase(classe.trim()))
+                .filter(entry -> vivo == null || entry.getValue().isAlive() == vivo)
+                .filter(entry -> vidaMinima == null || entry.getValue().get_life() >= vidaMinima)
                 .map(entry -> new RecursoResponse<>(entry.getKey(), entry.getValue()))
                 .toList();
     }
@@ -96,9 +105,20 @@ public class PlayerService {
         return new RecursoResponse<>(inimigoId, inimigo);
     }
 
-    public List<Item> listarInventario(Long playerId) {
+    public List<Item> listarInventario(Long playerId, TipoItem tipo, Raridade raridade) {
         Player player = buscarEntidade(playerId);
-        return player.getInv().getItems();
+        return player.getInv().getItems().stream()
+                .filter(item -> tipo == null || correspondeAoTipo(item, tipo))
+                .filter(item -> raridade == null || item.get_raridade() == raridade)
+                .toList();
+    }
+
+    private boolean correspondeAoTipo(Item item, TipoItem tipo) {
+        return switch (tipo) {
+            case ARMADURA -> item instanceof Armadura;
+            case ARMAMENTO -> item instanceof Armamento;
+            case CONSUMIVEL -> item instanceof Consumivel;
+        };
     }
 
     public RecursoResponse<Player> adicionarItem(Long playerId, Long itemId) {

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import com.lpii.aventura_solo.dto.CriarPlayerRequest;
 import com.lpii.aventura_solo.dto.RecursoResponse;
 import com.lpii.aventura_solo.model.item.Item;
+import com.lpii.aventura_solo.model.item.Raridade;
+import com.lpii.aventura_solo.model.item.TipoItem;
 import com.lpii.aventura_solo.model.personagem.inimigo.Inimigo;
 import com.lpii.aventura_solo.model.personagem.player.Player;
 import com.lpii.aventura_solo.service.PlayerService;
@@ -27,8 +29,12 @@ public class PlayerController {
     }
 
     @GetMapping
-    public List<RecursoResponse<Player>> listarTodos() {
-        return playerService.listarTodos();
+    public List<RecursoResponse<Player>> listarTodos(
+            @RequestParam(required = false) String classe,
+            @RequestParam(required = false) Boolean vivo,
+            @RequestParam(required = false) Integer vidaMinima
+    ) {
+        return playerService.listarTodos(classe, vivo, vidaMinima);
     }
 
     @GetMapping("/{id}")
@@ -58,8 +64,12 @@ public class PlayerController {
     }
 
     @GetMapping("/{id}/inventario")
-    public List<Item> listarInventario(@PathVariable Long id) {
-        return playerService.listarInventario(id);
+    public List<Item> listarInventario(
+            @PathVariable Long id,
+            @RequestParam(required = false) TipoItem tipo,
+            @RequestParam(required = false) Raridade raridade
+    ) {
+        return playerService.listarInventario(id, tipo, raridade);
     }
 
     @PostMapping("/{id}/inventario/adicionar/{itemId}")
