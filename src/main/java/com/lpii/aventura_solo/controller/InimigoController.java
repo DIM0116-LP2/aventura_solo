@@ -26,8 +26,11 @@ public class InimigoController {
     }
 
     @GetMapping
-    public List<RecursoResponse<Inimigo>> listarTodos() {
-        return inimigoService.listarTodos();
+    public List<RecursoResponse<Inimigo>> listarTodos(
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) Boolean vivo
+    ) {
+        return inimigoService.listarTodos(tipo, vivo);
     }
 
     @GetMapping("/{id}")

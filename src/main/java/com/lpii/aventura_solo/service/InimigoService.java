@@ -58,8 +58,11 @@ public class InimigoService {
         return new RecursoResponse<>(id, inimigo);
     }
 
-    public List<RecursoResponse<Inimigo>> listarTodos() {
+    public List<RecursoResponse<Inimigo>> listarTodos(String tipo, Boolean vivo) {
         return inimigoRepository.findAll().entrySet().stream()
+                .filter(entry -> tipo == null || tipo.isBlank()
+                        || entry.getValue().getClass().getSimpleName().equalsIgnoreCase(tipo.trim()))
+                .filter(entry -> vivo == null || entry.getValue().isAlive() == vivo)
                 .map(entry -> new RecursoResponse<>(entry.getKey(), entry.getValue()))
                 .toList();
     }
